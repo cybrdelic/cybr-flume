@@ -1,0 +1,15 @@
+Photographic environment maps
+
+Daylight is derived from forest.exr. Dusk is derived from studio.exr.
+Greg Zaal created both panoramas for Poly Haven (formerly HDRI Haven).
+The source files are distributed with Blender under the CC0 public domain dedication.
+
+Sources
+https://github.com/blender/blender/tree/main/release/datafiles/studiolights/world
+https://polyhaven.com/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Flume uses 512 × 256 linear RGB panoramas with solid-angle-weighted mipmaps.
+The exterior is observed through finite clerestory glazing and overhead lights in the simulated hall.
+The two panoramas share a hardware-filtered RGB9_E5 texture. Their radiance is
+white-balanced and graded in the renderer for the two lighting settings.

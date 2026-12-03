@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="description" content="An interactive three-dimensional FLIP water tank. Shape the water with waves, plunges and local stirring.">
+  <title>Flume — Liquid dynamics</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 38 30">
+      <path d="M1 12.5C7.5 13.7 10.8 10.3 15 5.8C18.4 2.3 21 .7 24.8 1.4C23.9 6 25.7 9 30.3 9C32.5 9 34.7 8.3 37 7.2M1 18.7C7.8 19.9 12.2 16.6 16.9 12.2C19 10.2 20.7 8.9 22.2 8.3C23.7 13.9 28.8 17.4 37 13.9M1 24.8C8.9 26.4 14.1 22.2 18.9 18.1C20.2 17.1 21.2 16.4 22 16C25.9 20.6 30.9 22.6 37 20.1" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M2 16.6c3.2 0 4.8-2.6 6.3-5.4 1.8-3.4 4.3-5.5 7.7-4.9-1.7 1.4-2.5 3.3-1.9 5.1.9 2.8 3.9 4.4 7.9 3.1"/></symbol>
+    <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.6c-1.7 2.8-5.2 6.4-5.2 9.7a5.2 5.2 0 0 0 10.4 0c0-3.3-3.5-6.9-5.2-9.7ZM3.8 18.2c1.7 1.7 4.7 2.8 8.2 2.8s6.5-1.1 8.2-2.8"/></symbol>
+    <symbol id="stir" viewBox="0 0 24 24"><path d="M4.1 16.6c1.5 2.4 5.6 3.8 10 3.2 5-.7 8.5-3.5 7.9-6.4-.6-2.8-5.1-4.6-10-3.9-3.6.5-6 2.3-5.7 4.2.4 1.8 3.2 2.7 6.2 2.2 2-.3 3.5-1.4 3.3-2.3-.1-.8-1.2-1.2-2.8-1.1M6.1 9.4l4-5.6"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.1v2.2M12 19.7v2.2M2.1 12h2.2M19.7 12h2.2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+    <symbol id="dusk" viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M6.5 16a5.5 5.5 0 0 1 11 0M12 3v4M3.5 8l2.2 2.2M20.5 8l-2.2 2.2"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 20 20"><path d="M7 4.6v10.8M13 4.6v10.8" stroke-width="2.7"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 20 20"><path d="m6 3.7 9.2 6.3L6 16.3Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 20 20"><path d="M3.6 8.5a6.5 6.5 0 1 1 1.1 6.2M3.5 3.9v4.9h4.9"/></symbol>
+    <symbol id="expand-icon" viewBox="0 0 20 20"><path d="M7 3.5H3.5V7M13 3.5h3.5V7M7 16.5H3.5V13M13 16.5h3.5V13"/></symbol>
+    <symbol id="collapse-icon" viewBox="0 0 20 20"><path d="M3.5 7H7V3.5M16.5 7H13V3.5M3.5 13H7v3.5M16.5 13H13v3.5"/></symbol>
+    <symbol id="orbit-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="10" ry="4.3" transform="rotate(-23 12 13)"/><path d="M7.6 12.6C7 8.4 8 4.5 10 3.7c2.4-1 5.5 2.8 6.8 8.1s.4 10-2 10.6c-1.2.4-2.5-.3-3.6-1.6"/></symbol>
+    <symbol id="control-icon" viewBox="0 0 20 20"><path d="M3 5.5h5m3.3 0H17M3 14.5h9m3 0h2"/><circle cx="9.7" cy="5.5" r="1.8"/><circle cx="13.1" cy="14.5" r="1.8"/></symbol>
+    <symbol id="tick-icon" viewBox="0 0 18 18"><path d="m4.1 9 3 3.1 6.8-6.8"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="identity" aria-label="Flume liquid dynamics">
+      <svg class="logo" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="wordmark">FLUME</span>
+      <span class="identity-divider" aria-hidden="true"></span>
+      <span class="identity-descriptor">Liquid dynamics</span>
+    </div>
+    <div class="solver-heading"><span class="solver-glyph" aria-hidden="true">∿</span> 3D FLIP solver</div>
+  </header>
+
+  <main class="workbench">
+    <section class="viewer" aria-label="Simulation viewer">
+      <div id="viewport" class="viewport">
+        <canvas id="water" aria-label="Interactive three-dimensional water tank. Drag to orbit the camera, scroll or pinch to zoom, and tap the water to disturb it."></canvas>
+        <div class="view-title">
+
+          <h1 id="sceneName">Wave tank</h1>
+        </div>
+        <button type="button" id="focus" class="view-focus icon-button" aria-label="Toggle focus view" title="Toggle focus view" aria-pressed="false">
+          <svg class="icon show-normal" aria-hidden="true"><use href="#expand-icon"/></svg>
+          <svg class="icon show-active" aria-hidden="true"><use href="#collapse-icon"/></svg>
+        </button>
+        <div class="shot-selector" aria-label="Camera view">
+          <button type="button" data-camera="tank" aria-pressed="true">Tank</button>
+          <button type="button" data-camera="waterline" aria-pressed="false">Waterline</button>
+          <button type="button" data-camera="overhead" aria-pressed="false">Overhead</button>
+        </div>
+        <div class="tools-on-glass" role="group" aria-label="Pointer tool">
+          <button type="button" data-tool="orbit" aria-pressed="true">Orbit</button>
+          <button type="button" data-tool="probe" aria-pressed="false">Displacer</button>
+        </div>
+        <div id="probeControls" class="probe-controls" hidden>
+          <label for="probeHeight">Height <output id="probeHeightValue" for="probeHeight">0.68 m</output></label>
+          <input id="probeHeight" type="range" min="0.33" max="2.20" step="0.01" value="0.68" aria-label="Displacer height above tank floor">
+          <button type="button" id="liftProbe" title="Lift the displacer out of the water">Lift out</button>
+        </div>
+        <div id="status" class="status" role="status">Initializing water…</div>
+      </div>
+      <div class="transport-bar">
+        <div class="transport" aria-label="Playback controls">
+          <button id="pause" type="button" class="transport-button transport-primary" aria-pressed="false" title="Pause or resume">
+            <svg class="icon show-normal" aria-hidden="true"><use href="#pause-icon"/></svg>
+            <svg class="icon show-active" aria-hidden="true"><use href="#play-icon"/></svg>
+            <span id="pauseLabel">Pause</span>
+          </button>
+          <button id="speed" type="button" class="transport-button speed-control" title="Toggle quarter-speed slow motion" aria-label="Quarter-speed slow motion" aria-pressed="false">1×</button>
+          <button id="reset" type="button" class="transport-button" title="Reset current scene">
+            <svg class="icon" aria-hidden="true"><use href="#reset-icon"/></svg><span>Reset</span>
+          </button>
+        </div>
+        <p class="interaction-hints"><svg class="icon" aria-hidden="true"><use href="#orbit-icon"/></svg><span id="dragHint">Drag to orbit</span><i>·</i><span class="hint-desktop">Scroll to zoom</span><span class="hint-touch">Pinch to zoom</span><i>·</i><span id="tapHint">Tap to disturb</span></p>
+      </div>
+      <div class="metrics" aria-label="Live simulation measurements">
+        <div class="metric"><span class="overline">Frame rate</span><span class="reading"><span id="fps">—</span><small>fps</small></span><span class="overline" id="tailTime" title="95th percentile of displayed frame intervals"></span><span id="gpuTime" class="overline" hidden></span><span id="renderMethod" class="overline" hidden>Volume surface</span></div>
+        <div class="metric" title="Simulated seconds per second of playback"><span class="overline">Sim speed</span><span class="reading"><span id="rate">—</span><small>×</small></span></div>
+        <div class="metric"><span class="overline">Fluid particles</span><span id="particles" class="reading">—</span></div>
+        <div class="metric"><span class="overline">Solver step</span><span class="reading"><span id="stepMs">—</span><small>ms</small></span></div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Simulation controls">
+      <div class="panel-title"><svg class="icon" aria-hidden="true"><use href="#control-icon"/></svg><h2>Controls</h2></div>
+      <fieldset class="group scene-group">
+        <legend>Scene</legend>
+        <div class="scene-options">
+          <button class="scene-card" type="button" data-preset="surge" aria-pressed="true">
+            <svg class="scene-plot" viewBox="0 0 42 28" aria-hidden="true"><path class="plot-grid" d="M2 23.5H40M11 3v21m10-21v21M31 3v21"/><path class="plot" d="M1.5 19.5C9.5 19.5 12 17.5 16 10.3c2.9-5.1 6.6-7.3 10-6.6-2.7 2.2-3.7 5.6-2.4 8.9 1.7 4.3 6.3 6.1 10.2 5.4 3-.4 4.7-1.1 7-2.1"/></svg>
+            <span>Wave tank</span><svg class="selection-tick" aria-hidden="true"><use href="#tick-icon"/></svg>
+          </button>
+          <button class="scene-card" type="button" data-preset="drop" aria-pressed="false">
+            <svg class="scene-plot" viewBox="0 0 42 28" aria-hidden="true"><path class="plot-grid" d="M2 23.5H40M11 3v21m10-21v21M31 3v21"/><path class="plot" d="M1.5 16.8c4.9 0 7.9-.1 10-3.8 1.7-2.8 3.3-2.4 4.2.2 1.1 3.3 2.7 8.6 5.3 8.6 2.7 0 4.1-5.3 5.3-8.6.9-2.6 2.5-3 4.2-.2 2.1 3.7 5.1 3.8 10 3.8"/><circle cx="21" cy="5.3" r="2.2" class="plot"/></svg>
+            <span>Plunge</span><svg class="selection-tick" aria-hidden="true"><use href="#tick-icon"/></svg>
+          </button>
+          <button class="scene-card" type="button" data-preset="cross" aria-pressed="false">
+            <svg class="scene-plot" viewBox="0 0 42 28" aria-hidden="true"><path class="plot-grid" d="M2 23.5H40M11 3v21m10-21v21M31 3v21"/><path class="plot-secondary" d="M1.5 15.5c5.6 0 6.1-8.2 11.2-8.2 5.4 0 7.2 11.1 12.3 11.1 5.3 0 8.2-7.8 15.5-7.8"/><path class="plot" d="M1.5 18.8C9.1 18.8 11.3 12 15.8 12c4.2 0 6 3.5 9.7 3.5 4.4 0 6.2-8.8 10.4-8.8 2 0 3.2 1.3 4.6 2.8"/></svg>
+            <span>Cross swell</span><svg class="selection-tick" aria-hidden="true"><use href="#tick-icon"/></svg>
+          </button>
+        </div>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Quality</legend>
+        <div class="segments" aria-label="Simulation and render quality">
+          <button data-quality="low" type="button" aria-pressed="false">Low</button>
+          <button data-quality="medium" type="button" aria-pressed="true">Medium</button>
+          <button data-quality="high" type="button" aria-pressed="false">High</button>
+        </div>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Frame target</legend>
+        <div class="segments">
+          <button type="button" data-target="60" aria-pressed="true">60 fps</button>
+          <button type="button" data-target="30" aria-pressed="false">30 fps</button>
+        </div>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Lighting</legend>
+        <div class="segments light-options">
+          <button type="button" data-light="0" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg>Daylight</button>
+          <button type="button" data-light="1" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#dusk"/></svg>Dusk</button>
+        </div>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Water impulses</legend>
+        <div class="actions">
+          <button type="button" data-action="wave" title="Launch a wave"><svg class="icon" aria-hidden="true"><use href="#wave"/></svg>Wave</button>
+          <button type="button" data-action="drop" title="Create a plunge"><svg class="icon" aria-hidden="true"><use href="#drop"/></svg>Drop</button>
+          <button type="button" data-action="stir" title="Stir the water"><svg class="icon" aria-hidden="true"><use href="#stir"/></svg>Stir</button>
+        </div>
+      </fieldset>
+    </aside>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
